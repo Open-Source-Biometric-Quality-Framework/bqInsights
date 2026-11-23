@@ -39,7 +39,7 @@ xattr -cr /Applications/OpenBQ.app
 #### Linux (deb)
 
 ```sh
-bun run dist:openbq:win
+bun run dist:openbq:linux
 ```
 
 ## Start LLM service via Docker container
