@@ -61,7 +61,7 @@
     },
     "openbq-desktop": {
       "name": "openbq-desktop",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "dependencies": {
         "@biometix/bx-llm-engine": "*",
         "@biometix/bx-report": "^1.0.0",

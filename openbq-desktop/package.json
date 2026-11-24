@@ -2,7 +2,7 @@
   "name": "openbq-desktop",
   "appname": "openbq desktop (Beta)",
   "icon": "doc",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "private": true,
   "type": "module",
   "description": "Open Biometric Quality Assessment",

@@ -1,6 +1,6 @@
 {
   "name": "openbq-desktop-workspace",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "private": true,
   "description": "Minimal workspace for OpenBQ Desktop",
   "workspaces": [
