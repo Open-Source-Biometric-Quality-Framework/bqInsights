@@ -32,7 +32,7 @@ export const DEFAULT_ANALYSIS_PARAMS: AnalysisParams = {
 
 export const DEFAULT_REPORT_TYPE = 'review';
 
-export const FILE_LIST_LIMIT = 100;
+export const FILE_LIST_LIMIT = 1000000;
 
 export const IMAGE_MAX_WIDTH = 150;
 
