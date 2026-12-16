@@ -17,7 +17,7 @@
     "markdown-to-pdf"
   ],
   "author": "",
-  "license": "MIT",
+  "license": "Mozilla Public License 2.0",
   "dependencies": {
     "marked": "^11.0.0",
     "pdf-lib": "^1.17.1",

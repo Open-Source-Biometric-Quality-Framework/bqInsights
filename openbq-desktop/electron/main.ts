@@ -87,8 +87,6 @@ runElectronApp(
     registerDeepfaceHandlers();
   },
   async () => {
-
-    console.log("__dirname", __dirname);
     
     // App-specific paths
     const preloadPath = app.isPackaged

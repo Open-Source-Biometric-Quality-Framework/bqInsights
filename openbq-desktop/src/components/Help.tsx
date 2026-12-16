@@ -1,6 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Markdown, { defaultUrlTransform } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeSlug from 'rehype-slug';
+
 import {
   CheckCircle,
   FileText,
@@ -13,6 +17,7 @@ import {
 import { createPortal } from 'react-dom';
 
 type HelpProps = { onClose: () => void };
+
 
 interface FAQItem {
   question: string;
@@ -167,38 +172,13 @@ export default function Help({ onClose }: HelpProps) {
 
   const openUserTutorial = async () => {
     try {
-      const appPath = await window.electron?.getPath?.('appPath');
-      if (!appPath) {
+      const res = await window.electron?.openUserTutorial?.();
+      if (!res?.success) {
         window.electron?.showNotification?.(
           "Open tutorial",
-          "Unable to determine app path for tutorial files."
+          res?.error ?? "Unable to open user tutorial."
         );
-        return;
       }
-
-      const candidates = [
-        `${appPath}/assets/docs-html/index.html`,
-        `${appPath}/../assets/docs-html/index.html`,
-        `${appPath}/docs-html/index.html`,
-        `${appPath}/../docs-html/index.html`,
-      ];
-
-      for (const candidate of candidates) {
-        try {
-          const check = await window.electron?.fs?.readFile?.(candidate);
-          if (!check?.success) continue;
-          const fileUrl = `file://${candidate.replace(/\\/g, "/")}`;
-          await window.electron?.shell?.openExternal?.(fileUrl);
-          return;
-        } catch {
-          // Try next candidate.
-        }
-      }
-
-      window.electron?.showNotification?.(
-        "Open tutorial",
-        "User tutorial not found. Build docs first with: npm run docs:build:html"
-      );
     } catch (err: any) {
       window.electron?.showNotification?.(
         "Open tutorial",
@@ -206,9 +186,20 @@ export default function Help({ onClose }: HelpProps) {
       );
     }
   };
+  
+  const [content, setContent] = useState("");
+
+
+   useEffect(() => {
+  window.electron.readQuickstart().then((res) => {
+    if (res?.success && res.content) setContent(res.content);
+  });
+}, []);
 
 
   if (typeof document === 'undefined') return null;
+
+  
 
   return createPortal(
     <div
@@ -283,14 +274,27 @@ export default function Help({ onClose }: HelpProps) {
                   Get Started
                 </button>
 
-                <button
+                  <button
+                  onClick={() =>
+                    document
+                      .getElementById("help-guide")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="inline-flex items-center justify-center px-8 py-3
+                             rounded-lg border border-black/10 dark:border-white/10 dark:text-white
+                             bg-white/70 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10"
+                >
+                  Quickstart Guide
+                </button>
+
+                {/* <button
                   onClick={openUserTutorial}
                   className="inline-flex items-center justify-center px-8 py-3
                              rounded-lg border border-black/10 dark:border-white/10 dark:text-white
                              bg-white/70 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10"
                 >
                   Open User Tutorial
-                </button>
+                </button> */}
 
                 <button
                   onClick={() =>
@@ -373,6 +377,54 @@ export default function Help({ onClose }: HelpProps) {
                   </p>
                 </div>
               </div>
+            </div>
+          </section>
+
+          {/* Markdown guide */}
+          <section id="help-guide" className="w-full py-16 px-6">
+            <div
+              className="mx-auto max-w-4xl text-gray-700 dark:text-gray-300
+                         [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-center [&_h1]:mb-6 [&_h1]:text-gray-900 dark:[&_h1]:text-white
+                         [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-gray-900 dark:[&_h2]:text-white
+                         [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-gray-900 dark:[&_h3]:text-white
+                         [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4
+                         [&_a]:underline [&_a]:text-blue-800 dark:[&_a]:text-blue-400
+                         [&_code]:px-1 [&_code]:rounded [&_code]:bg-black/5 dark:[&_code]:bg-white/10
+                         [&_table]:w-full [&_table]:mb-4 [&_table]:border-collapse [&_table]:text-sm
+[&_th]:border [&_th]:border-black/10 dark:[&_th]:border-white/10 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:bg-black/5 dark:[&_th]:bg-white/5 [&_th]:text-gray-900 dark:[&_th]:text-white
+[&_td]:border [&_td]:border-black/10 dark:[&_td]:border-white/10 [&_td]:px-3 [&_td]:py-2"              
+            >
+              <Markdown
+  remarkPlugins={[remarkGfm]}
+  rehypePlugins={[rehypeSlug]}
+  urlTransform={(url) =>
+    url.startsWith('data:image/') ? url : defaultUrlTransform(url)
+  }
+  components={{
+    a: ({ href, children, ...props }) => (
+      <a
+        href={href}
+        {...props}
+        onClick={(e) => {
+          if (!href) return;
+          if (href.startsWith('#')) {
+            e.preventDefault();
+            document
+              .getElementById(decodeURIComponent(href.slice(1)))
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (/^https?:|^mailto:/.test(href)) {
+            e.preventDefault();
+            window.electron.shell.openExternal(href);
+          }
+        }}
+      >
+        {children}
+      </a>
+    ),
+  }}
+>
+  {content}
+</Markdown>
             </div>
           </section>
 

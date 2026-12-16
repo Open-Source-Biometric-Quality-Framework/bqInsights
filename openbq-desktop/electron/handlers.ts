@@ -42,6 +42,16 @@ const LAST_CACHE_KEYS_FILE = "last-cache-keys.json";
 const IMPORTED_BUNDLES_DIR = "imported-analysis-bundles";
 const ANALYSIS_CACHE_PREFIX = "openbq:analysis:v1";
 
+
+const MIME: Record<string, string> = {
+  ".gif": "image/gif",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+};
+
 function hashAnalysisCacheKey(input: string): string {
     let hash = 2166136261;
     for (let i = 0; i < input.length; i += 1) {
@@ -946,6 +956,82 @@ export function registerHandlers() {
         if (name === "appPath") return app.getAppPath();
         return app.getPath(name as any);
     });
+
+    ipcMain.handle("open-user-tutorial", async () => {
+        // extraResources: public/docs-html -> <resources>/docs-html
+        const candidates = app.isPackaged
+            ? [path.join(process.resourcesPath, "docs-html", "index.html")]
+            : [
+                path.join(app.getAppPath(), "public", "docs-html", "index.html"),
+                path.join(process.cwd(), "public", "docs-html", "index.html"),
+            ];
+
+        for (const file of candidates) {
+            try {
+                await fs.access(file);
+            } catch {
+                continue;
+            }
+            const err = await shell.openPath(file); // "" on success
+            return err ? { success: false, error: err } : { success: true, path: file };
+        }
+
+        return {
+            success: false,
+            error: `User tutorial not found (checked: ${candidates.join(", ")}).`,
+        };
+    });
+
+async function inlineImages(md: string, baseDir: string) {
+  // matches ![alt](src) and <img src="...">
+  const re = /(!\[[^\]]*\]\()([^)\s]+)([^)]*\))|(<img[^>]*\ssrc=["'])([^"']+)(["'])/g;
+  const srcs = new Set<string>();
+  for (const m of md.matchAll(re)) srcs.add(m[2] ?? m[5]);
+
+  const map = new Map<string, string>();
+  for (const src of srcs) {
+    if (/^(https?:|data:)/.test(src)) continue;
+    const file = path.join(baseDir, path.basename(decodeURIComponent(src)));
+    try {
+      const buf = await fs.readFile(file);
+      const mime = MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+      map.set(src, `data:${mime};base64,${buf.toString("base64")}`);
+    } catch {
+      console.warn("Quickstart image not found:", file);
+    }
+  }
+
+
+  return md.replace(re, (all, a1, s1, a3, b1, s2, b3) => {
+    const src = s1 ?? s2;
+    const uri = map.get(src);
+    if (!uri) return all;
+    return s1 ? `${a1}${uri}${a3}` : `${b1}${uri}${b3}`;
+  });
+}
+
+ipcMain.handle("read-quick-start", async () => {
+  const candidates = app.isPackaged
+    ? [path.join(process.resourcesPath, "quick-start", "Quickstart.md")]
+    : [
+        path.join(app.getAppPath(), "public", "quick-start", "Quickstart.md"),
+        path.join(process.cwd(), "public", "quick-start", "Quickstart.md"),
+      ];
+
+  for (const file of candidates) {
+    try {
+      const raw = await fs.readFile(file, "utf-8");
+      const content = await inlineImages(raw, path.dirname(file));
+    //   console.log("inlined images:", (content.match(/data:image/g) || []).length);
+    //   console.log(content)
+      return { success: true, content, path: file };
+    } catch {
+      continue;
+    }
+  }
+
+  return { success: false, error: `Quickstart not found (checked: ${candidates.join(", ")}).` };
+});
 
 
     ipcMain.on("dropped-paths", async (_evt, paths) => {

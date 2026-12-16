@@ -256,7 +256,7 @@ npm test
 
 ## License
 
-MIT
+Mozilla Public License 2.0
 
 ## Contributing
 
