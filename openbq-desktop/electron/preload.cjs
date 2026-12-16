@@ -131,6 +131,8 @@ contextBridge.exposeInMainWorld("electron", {
   },
   getAppInfo: () => ipcRenderer.invoke("app:getInfo"),
   getPath: (name) => ipcRenderer.invoke("app:getPath", name),
+  openUserTutorial: () => ipcRenderer.invoke("open-user-tutorial"),
+  readQuickstart: () => ipcRenderer.invoke("read-quick-start"),
   getPathForFile: (file) => webUtils.getPathForFile(file),
   handleDroppedPaths: (paths) => ipcRenderer.send("dropped-paths", paths),
   showNotification: (title, body) => ipcRenderer.invoke("show-notification", title, body),
