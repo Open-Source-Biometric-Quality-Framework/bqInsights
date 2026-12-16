@@ -196,12 +196,12 @@ export const Footer = ({ appInfo }: FooterProps) => {
 
         {/*    <span>© 2026 {appInfo?.company}</span>
         <span className="mx-1">•</span> */}
-        <span className="inline-flex items-center gap-1.5">
+        {/* <span className="inline-flex items-center gap-1.5">
           <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-300 dark:bg-blue-600 text-gray-700 dark:text-gray-200 font-semibold text-[10px]">
             {getUserInitial()}
           </span>
           <span>{appInfo?.userInfo?.username}</span>
-        </span>
+        </span> */}
       </div>
 
       {showOllamaHelp && (

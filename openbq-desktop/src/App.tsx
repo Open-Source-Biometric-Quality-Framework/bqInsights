@@ -1586,7 +1586,7 @@ export default function DocumentReviewTool() {
                   <div>
                     <span>Status: OK</span>
                     <span className="mx-1">•</span>
-                    <span>licence Apache 2</span>
+                    <span>Mozilla Public License 2.0</span>
                     <span className="mx-1">•</span>
                     <span>openbq.io</span>
                   </div>

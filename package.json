@@ -1,6 +1,6 @@
 {
   "name": "openbq-desktop-workspace",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "private": true,
   "description": "Minimal workspace for OpenBQ Desktop",
   "workspaces": [
@@ -14,7 +14,7 @@
   "scripts": {
     "clean": "rimraf node_modules **/node_modules openbq-desktop/dist openbq-desktop/electron-dist openbq/dist electron-main-common/dist bx-report/dist bx-llm-engine/dist bx-llm-proc/dist",
     "reinstall": "$npm_execpath run clean && $npm_execpath install",
-    "build:shared": "$npm_execpath run --filter=@biometix/electron-main-common build && $npm_execpath run --filter=@biometix/openbq build && $npm_execpath run --filter=@biometix/bx-report build && $npm_execpath run --filter=@biometix/bx-llm-engine build",
+    "build:shared": "$npm_execpath run --filter=@biometix/electron-main-common build && $npm_execpath run --filter=@biometix/openbq build && $npm_execpath run --filter=@biometix/bx-report build && $npm_execpath run --filter=@biometix/bx-llm-engine build && node -e \"require('fs').cpSync('openbq-desktop/assets/quick-start', 'openbq-desktop/public/quick-start', { recursive: true })\" && node -e \"require('fs').cpSync('Quickstart.md', 'openbq-desktop/public/quick-start/Quickstart.md', { recursive: true })\"",
     "dev:openbq": "$npm_execpath run --filter=openbq-desktop electron:dev",
     "build:openbq": "$npm_execpath run build:shared && $npm_execpath run --filter=openbq-desktop electron:build",
     "dist:openbq:osx": "$npm_execpath run build:openbq && $npm_execpath run --filter=openbq-desktop dist:osx",

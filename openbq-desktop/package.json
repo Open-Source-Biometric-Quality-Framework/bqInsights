@@ -2,7 +2,7 @@
   "name": "openbq-desktop",
   "appname": "openbq desktop (Beta)",
   "icon": "doc",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "private": true,
   "type": "module",
   "description": "Open Biometric Quality Assessment",
@@ -13,10 +13,7 @@
   "splashfile": "public/splash.html",
   "logofile": "logo.png",
   "iconfile": "public/icon.png",
-  "licence": {
-    "name": "Commerical",
-    "link": "www.biometix.com"
-  },
+  "licence": "Mozilla Public License 2.0",
   "installConfig": {
     "hoistingLimits": "workspaces"
   },
@@ -73,7 +70,10 @@
     "supercluster": "^8.0.1",
     "turndown": "^7.2.2",
     "turndown-plugin-gfm": "^1.0.2",
-    "yaml": "^2.4.2"
+    "yaml": "^2.4.2",
+    "react-markdown": "^10.1.0",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -120,6 +120,14 @@
       {
         "from": "assets",
         "to": "assets"
+      },
+      {
+      "from": "public/docs-html",
+      "to": "docs-html"
+    },
+    {
+        "from": "public/quick-start",
+        "to": "quick-start"
       }
     ],
     "files": [

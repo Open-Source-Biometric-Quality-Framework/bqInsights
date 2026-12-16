@@ -39,7 +39,7 @@ xattr -cr /Applications/OpenBQ.app
 #### Linux (deb)
 
 ```sh
-bun run dist:openbq:win
+bun run dist:openbq:linux
 ```
 
 ## Start LLM service via Docker container
@@ -53,27 +53,20 @@ docker run -d --gpus=all -v ollama:/root/.ollama -p 11434:11434 --name ollama ol
 ### Pull model
 
 ```sh
-curl http://localhost:11434/api/pull -d '{"model": "deepseek-r1:1.5b"}'
+curl http://localhost:11434/api/pull -d '{"model": "gpt-oss:20b"}'
 ```
 
 | Model | Size |
 | --- | --- |
-| gemma3:270m | 292MB |
-| gemma3:1b | 815MB |
-| deepseek-r1:1.5b | 1.1 GB |
-| gemma3:4b | 3.3GB |
-| deepseek-r1:8b | 5.2GB |
-| gemma4:e2b | 7.2GB |
-| gemma4:e4b | 9.6GB |
 | gpt-oss:20b | 14GB |
-| gemma4:26b-mlx (Darwin) | 18GB |
-| qwen3.6:35b-mlx (Darwin) | 22Gb |
+| gemma4:31b | 20GB |
+| qwen4:35b-a3b-dflash2-nvfp4 | 37GB |
 
 ### Test endpoint
 
 ```sh
 curl http://localhost:11434/api/generate -d '{
-  "model": "deepseek-r1:1.5b",
+  "model": "gpt-oss:20b",
   "prompt": "Why is the sky blue?",
   "stream": false
 }'

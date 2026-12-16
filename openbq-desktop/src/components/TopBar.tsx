@@ -88,7 +88,7 @@ useEffect(() => {
               className="h-13 tp-5 pt-1 w-auto ml-0"
               draggable={false}
             />
-            - Desktop (Beta)
+            - BQInsights (Beta)
       
 
         <div className="ml-auto flex items-center gap-3">
